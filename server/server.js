@@ -1,8 +1,12 @@
 import express from 'express';
 import cors from 'cors';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+import { connectDb } from './db.js';
+import crudRoutes from './routes/crud.js';
+
+dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -12,6 +16,8 @@ app.use(express.json());
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+connectDb().catch((err) => console.error('MongoDB connection error', err));
 
 const machines = [
   {
@@ -40,6 +46,8 @@ const issues = [
   { id: 1, title: 'Thread Breakage', priority: 'High', machine: 'SUP-EMB-001', status: 'Reported' },
   { id: 2, title: 'Servo Motor Error', priority: 'Critical', machine: 'SUP-EMB-002', status: 'Assigned' }
 ];
+
+app.use('/api', crudRoutes);
 
 app.get('/api/machines', (_req, res) => res.json(machines));
 app.post('/api/machines', (req, res) => {
